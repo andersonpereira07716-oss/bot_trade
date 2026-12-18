@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bot Trade Pro — Hardened</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Bot Trade Pro</h1>
+      <span class="badge">Simulação • CSP Strict</span>
+    </header>
+
+    <section class="card glass">
+      <div class="controls-grid">
+        <label class="field">
+          <span class="label">Par</span>
+          <select id="symbolSelect">
+            <option value="BTCUSDT">BTC / USDT</option>
+            <option value="ETHUSDT">ETH / USDT</option>
+            <option value="SOLUSDT">SOL / USDT</option>
+            <option value="BNBUSDT">BNB / USDT</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">Timeframe</span>
+          <select id="intervalSelect">
+            <option value="1m">1m</option>
+            <option value="5m">5m</option>
+            <option value="15m">15m</option>
+            <option value="1h">1h</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">Ordem (USDT)</span>
+          <input id="tradeSizeInput" type="number" min="10" max="1000" step="10" value="100">
+        </label>
+        <label class="field">
+          <span class="label">Stop Loss (%)</span>
+          <input id="slInput" type="number" min="0.2" max="20" step="0.2" value="1.0">
+        </label>
+        <label class="field">
+          <span class="label">Take Profit (%)</span>
+          <input id="tpInput" type="number" min="0.2" max="50" step="0.2" value="2.0">
+        </label>
+        <label class="field">
+          <span class="label">Trava Dia (USDT)</span>
+          <input id="maxLossInput" type="number" min="5" max="500" step="5" value="50">
+        </label>
+      </div>
+    </section>
+
+    <section class="card glass">
+      <div class="grid">
+        <div>
+          <div class="label">Preço Atual</div>
+          <div class="value" id="price">--</div>
+        </div>
+        <div>
+          <div class="label">Status</div>
+          <div class="value yellow" id="status">Parado</div>
+        </div>
+        <div>
+          <div class="label">MA9 / MA21</div>
+          <div class="value" id="mas">-- / --</div>
+        </div>
+        <div>
+          <div class="label">Saldo USDT (DB)</div>
+          <div class="value" id="balance">1000.00</div>
+        </div>
+        <div>
+          <div class="label">Posição Ativa (DB)</div>
+          <div class="value" id="position">0.000000</div>
+        </div>
+        <div>
+          <div class="label">PnL Dia (DB)</div>
+          <div class="value" id="pnl">+0.00</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="toggleBtn" type="button">Iniciar Robô</button>
+        <button id="resetBtn" type="button" class="secondary">Resetar UI</button>
+      </div>
+    </section>
+
+    <section class="card glass">
+      <div class="label">Gráfico (Preço • MA9 ciano • MA21 âmbar)</div>
+      <canvas id="chart" width="480" height="170"></canvas>
+    </section>
+
+    <section class="card glass">
+      <div class="label">Execuções Persistidas (SQLite WAL)</div>
+      <div id="fills" class="fills-list">Aguardando fills...</div>
+    </section>
+
+    <section class="card glass">
+      <div class="label">Log de Operações</div>
+      <div id="logs" role="log" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
