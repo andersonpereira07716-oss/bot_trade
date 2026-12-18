@@ -84,7 +84,30 @@ def read_db_status(db_path: str = DB_PATH) -> dict:
         conn.close()
 
 
+ALLOWED_ORIGIN = "http://127.0.0.1:8080"
+
+
+def _set_cors_headers(handler, status_code: int, content_type: str = "application/json; charset=utf-8") -> None:
+    handler.send_response(status_code)
+    origin = handler.headers.get("Origin", "")
+    if origin == ALLOWED_ORIGIN:
+        handler.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
+        handler.send_header("Vary", "Origin")
+    handler.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+    handler.send_header("Access-Control-Allow-Headers", "Content-Type")
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("X-Content-Type-Options", "nosniff")
+    handler.send_header("Content-Type", content_type)
+    handler.end_headers()
+
+
 class Handler(BaseHTTPRequestHandler):
+    def do_OPTIONS(self) -> None:
+        if self.path.split("?", 1)[0] == "/api/status":
+            _set_cors_headers(self, 204)
+        else:
+            self.send_error(404)
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path != "/api/status":
