@@ -98,7 +98,8 @@ class SignerHandler(BaseHTTPRequestHandler):
         client_ip = self.client_address[0]
         if rate_limited(client_ip):
             return self._json(429, {"error": "rate_limit"})
-        if not API_KEY_AUTH or self.headers.get("X-API-Key") != API_KEY_AUTH:
+        provided_key = (self.headers.get("X-API-Key") or "").strip()
+        if not API_KEY_AUTH or not provided_key or not hmac.compare_digest(provided_key, API_KEY_AUTH):
             return self._json(401, {"error": "unauthorized"})
         if self.path != "/order":
             return self._json(404, {"error": "not_found"})
@@ -128,7 +129,7 @@ class SignerHandler(BaseHTTPRequestHandler):
             }
             signed_qs = sign_query(params, BINANCE_SECRET)
             res = requests.post(
-                f"https://api.binance.com/api/v3/order?{signed_qs}",
+                f"{(os.environ.get('BINANCE_TESTNET_BASE_URL') or os.environ.get('BINANCE_BASE_URL') or 'https://api.binance.com').rstrip('/')}/api/v3/order?{signed_qs}",
                 headers={"X-MBX-APIKEY": BINANCE_KEY},
                 timeout=10,
             )

@@ -22,3 +22,4 @@ __pycache__/
 *.bak
 *.bak.*
 backups/
+.env.testnet

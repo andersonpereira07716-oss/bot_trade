@@ -13,6 +13,11 @@ export PYTHONUNBUFFERED=1
 export DRY_RUN="${DRY_RUN:-1}"
 export BOT_API_KEY="${BOT_API_KEY:-dev-local-key-change-me}"
 
+if [ "${USE_TESTNET_ENV:-0}" = "1" ] && [ -f .env.testnet ]; then
+  set -a && . ./.env.testnet && set +a
+  export BOT_API_KEY BINANCE_TESTNET_API_KEY BINANCE_TESTNET_API_SECRET BINANCE_TESTNET_BASE_URL SIGNER_URL
+fi
+
 for f in logs/server.log logs/signer.log logs/bot.log; do
   if [ -f "$f" ] && [ "$(wc -c < "$f")" -gt 1048576 ]; then
     mv "$f" "${f}.1"
@@ -47,9 +52,3 @@ done
 
 echo "Stack rodando: UI http://127.0.0.1:8080 | Signer http://127.0.0.1:8090 (DRY_RUN=$DRY_RUN)"
 wait
-
-# --- TESTNET_ENV_LOADER_FINAL ---
-if [ "${USE_TESTNET_ENV:-0}" = "1" ] && [ -f .env.testnet ]; then
-  set -a && . ./.env.testnet && set +a
-  export BOT_API_KEY BINANCE_TESTNET_API_KEY BINANCE_TESTNET_API_SECRET BINANCE_TESTNET_BASE_URL SIGNER_URL
-fi
