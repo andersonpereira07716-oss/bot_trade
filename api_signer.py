@@ -80,7 +80,6 @@ class SignerHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path == '/sign':
-            import json
             length = int(self.headers.get('Content-Length', 0))
             raw = self.rfile.read(length) if length else b'{}'
             try:
