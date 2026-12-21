@@ -171,11 +171,15 @@ def main():
         except Exception as e:
             api_errors += 1
             now_utc = datetime.now(timezone.utc).strftime("%H:%M:%S")
-            print(f"[ERRO {api_errors} {now_utc}Z] {type(e).__name__}: {e}")
+            backoff = min(60, 2 ** min(api_errors, 5))
+            print(f"[ERRO {api_errors} {now_utc}Z] {type(e).__name__}: {e} | backoff={backoff}s")
             if api_errors >= 5:
                 send_telegram(f"ALERTA {SYMBOL}: {api_errors} erros consecutivos de API.")
                 time.sleep(60)
                 api_errors = 0
+            else:
+                time.sleep(backoff)
+            continue
         time.sleep(POLL_SECONDS)
 
 if __name__ == "__main__":
